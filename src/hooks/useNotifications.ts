@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { io, Socket } from "socket.io-client";
 import { api } from "@/lib/api/client";
+import { socketBaseUrl, SOCKET_PATH } from "@/lib/socket-url";
 
 export type AppNotification = {
   id: string;
@@ -15,7 +16,6 @@ export type AppNotification = {
   createdAt: string;
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 export function useNotifications(page = 1, limit = 20) {
   const { data: session } = useSession();
@@ -52,7 +52,8 @@ export function useNotifications(page = 1, limit = 20) {
   useEffect(() => {
     if (!session?.accessToken) return;
 
-    const socket = io(`${API_URL}/notifications`, {
+    const socket = io(`${socketBaseUrl()}/notifications`, {
+      path: SOCKET_PATH,
       auth: { token: session.accessToken },
       transports: ["websocket"],
     });
